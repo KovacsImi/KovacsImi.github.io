@@ -126,7 +126,7 @@
           <img src="projects/covid_mexico_mask.jpg"
             alt="Mexikói COVID-19 első hullámának binomiális logisztikus regressziós elemzése" loading="lazy" />
         </div>
-        <h3 data-i18n="proj2-title">COVID-19 in Mexico (1st Wave)</h3>
+        <h3 data-i18n="proj2-title">COVID-19 in Mexico</h3>
         <p data-i18n="proj2-desc">
           Binomial logistic regression analysis of Mexico's first COVID-19 wave across 1.2M+ confirmed cases: clinical
           risk
@@ -148,6 +148,29 @@
                 d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
             </svg>
           </a>
+        </div>
+      </article>
+
+      <!-- Project 3: Hungarian Spotify Network Visualization -->
+      <article class="project-card clickable fade-in" id="project-spotify-network">
+        <div class="project-img-wrap">
+          <img src="projects/spotify_network.jpg"
+            alt="Magyar előadók Spotify kapcsolati háló vizualizációja" loading="lazy" />
+        </div>
+        <h3 data-i18n="proj-network-title">Hungarian Spotify Network</h3>
+        <p data-i18n="proj-network-desc">
+          Interactive Sigma.js network visualization mapping 1,580 Hungarian artists and 23,920 connections using
+          Spotify monthly listeners and "Fans also like" recommendations with modularity clustering.
+        </p>
+        <div class="project-tags">
+          <span class="tag green">Spotify</span>
+          <span class="tag">Sigma.js</span>
+          <span class="tag purple">Network Graph</span>
+          <span class="tag">JavaScript</span>
+        </div>
+        <div class="project-footer">
+          <a href="projects/network/index.html" target="_blank" rel="noopener" class="project-link" id="link-network"
+            data-i18n="proj-network-link">Open Visualization →</a>
         </div>
       </article>
 
@@ -269,9 +292,12 @@
         'proj1-title': 'Health Insurance Costs',
         'proj1-desc': 'An end-to-end econometric regression case study on healthcare insurance costs: exploratory data analysis (EDA), multicollinearity screening (VIF), interaction modeling, automated backward elimination, and HC3 robust diagnostics.',
         'proj1-link': 'View Analysis →',
-        'proj2-title': 'COVID-19 in Mexico (1st Wave)',
+        'proj2-title': 'COVID-19 in Mexico',
         'proj2-desc': 'Binomial logistic regression analysis of Mexico\'s first COVID-19 wave across 1.2M+ confirmed cases: clinical risk factors, dual population &amp; hospital cohorts, GVIF screening, and ROC-AUC (0.857) diagnostics.',
         'proj2-link': 'View Analysis →',
+        'proj-network-title': 'Hungarian Spotify Network',
+        'proj-network-desc': 'Interactive Sigma.js network visualization mapping 1,580 Hungarian artists and 23,920 connections using Spotify monthly listeners and "Fans also like" recommendations with modularity clustering.',
+        'proj-network-link': 'Open Visualization →',
         'proj3-title': 'XGBoost Model',
         'proj3-desc': 'A gradient-boosted tree showcase demonstrating hyperparameter tuning with cross-validation, SHAP feature importance, and a comparison against baseline models on a structured dataset.',
         'coming-soon': 'Coming soon →',
@@ -304,9 +330,12 @@
         'proj1-title': 'Egészségbiztosítási Költségek',
         'proj1-desc': 'Egészségbiztosítási költségek ökonometriai és OLS regressziós esettanulmánya: feltáró adatelemzés (EDA), multikollinearitás-szűrés (VIF), interakciós modellezés és robusztus diagnosztika.',
         'proj1-link': 'Elemzés megtekintése →',
-        'proj2-title': 'COVID-19 Mexikóban (1. hullám)',
+        'proj2-title': 'COVID-19 Mexikóban',
         'proj2-desc': 'Binomiális logisztikus regressziós elemzés a mexikói első COVID-19 hullámról több mint 1,2 millió igazolt eseten: klinikai kockázati tényezők, lakossági és kórházi kohorszok, GVIF-szűrés és ROC-AUC (0,857) diagnosztika.',
         'proj2-link': 'Elemzés megtekintése →',
+        'proj-network-title': 'Magyar Spotify Kapcsolati Háló',
+        'proj-network-desc': 'Interaktív Sigma.js hálózati vizualizáció 1 580 magyar előadó és 23 920 kapcsolat feltérképezésével, a Spotify havi hallgatottság és „A rajongók ezt is szeretik” ajánlások alapján.',
+        'proj-network-link': 'Vizualizáció megnyitása →',
         'proj3-title': 'XGBoost Modell',
         'proj3-desc': 'Gradiens-erősítő fa bemutató hiperparaméter-hangolással, kereszt-validációval, SHAP jellemzőfontossággal és alap modellekkel való összehasonlítással strukturált adathalmazon.',
         'coming-soon': 'Hamarosan →',
@@ -403,7 +432,8 @@
     ───────────────────────────────────────────── */
     const clickableCards = [
       { id: 'project-linear-regression', url: 'projects/insurance_report.html' },
-      { id: 'project-logistic-regression', url: 'projects/covid_report.html' }
+      { id: 'project-logistic-regression', url: 'projects/covid_report.html' },
+      { id: 'project-spotify-network', url: 'projects/network/index.html' }
     ];
 
     clickableCards.forEach(({ id, url }) => {

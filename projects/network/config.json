@@ -1,0 +1,56 @@
+{
+  "type": "network",
+  "version": "1.0",
+  "data": "data.json",
+  "logo": {
+    "file": "",
+    "link": "https://kovacsimi.github.io/",
+    "text": "Imre Kovács"
+  },
+  "text": {
+    "more": "Magyar előadók kapcsolati hálója a felhasználói hallgatottsági adatok alapján",
+    "intro": "Magyar előadók kapcsolati hálója a felhasználói hallgatottsági adatok alapján",
+    "title": "Spotify Hallgatottsági adatok és hasonlóság"
+  },
+  "legend": {
+    "edgeLabel": "Based on \"Fans also like\" recommendation",
+    "colorLabel": "Modularity class",
+    "nodeLabel": "Artists"
+  },
+  "features": {
+    "search": true,
+    "groupSelectorAttribute": "modularity_class_name",
+    "hoverBehavior": "default"
+  },
+  "informationPanel": {
+    "groupByEdgeDirection": true,
+    "imageAttribute": "image"
+  },
+  "sigma": {
+    "drawingProperties": {
+      "defaultEdgeType": "curve",
+      "defaultHoverLabelBGColor": "#002147",
+      "defaultLabelBGColor": "#ddd",
+      "activeFontStyle": "bold",
+      "defaultLabelColor": "#ffffff",
+      "labelThreshold": 10,
+      "defaultLabelHoverColor": "#fff",
+      "fontStyle": "bold",
+      "hoverFontStyle": "bold",
+      "defaultLabelSize": 14,
+      "edgesSpeed": 8000,
+      "nodesSpeed": 2000,
+      "labelsSpeed": 2000
+    },
+    "graphProperties": {
+      "maxEdgeSize": 2.5,
+      "minEdgeSize": 0.75,
+      "minNodeSize": 2,
+      "maxNodeSize": 20
+    },
+    "mouseProperties": {
+      "maxRatio": 50,
+      "minRatio": 0.75
+    }
+  }
+}
