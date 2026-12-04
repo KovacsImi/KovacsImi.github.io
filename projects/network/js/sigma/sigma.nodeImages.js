@@ -311,14 +311,14 @@
         }
 
         function getLabelSize(node) {
-            if (plotter.p.labelSize === "fixed") {
-                return plotter.p.defaultLabelSize;
+            if (plotter.p.labelSize !== "proportional") {
+                return plotter.p.defaultLabelSize || 12;
             }
             var range = getNodeSizeRange();
             var span = range.max - range.min;
             var rawSize = Number(node && node.size);
             if (!(span > 0) || !isFinite(rawSize)) {
-                return plotter.p.defaultLabelSize || 14;
+                return plotter.p.defaultLabelSize || 12;
             }
             var t = Math.max(0, Math.min(1, (rawSize - range.min) / span));
             return Math.round(11 + 9 * Math.sqrt(t));
@@ -369,13 +369,13 @@
                         );
                         labelCtx.textBaseline = "middle";
                         labelCtx.lineJoin = "round";
-                        labelCtx.lineWidth = Math.max(3, Math.round(labelSize * 0.2));
-                        labelCtx.strokeStyle = "rgba(0, 0, 0, 0.85)";
-                        labelCtx.strokeText(node.label, textX, textY);
+                        labelCtx.lineWidth = Math.max(3, Math.round(labelSize * 0.25));
+                        labelCtx.strokeStyle = "rgba(0, 0, 0, 0.9)";
                         labelCtx.fillStyle =
                             plotter.p.labelColor === "node"
                                 ? node.color || plotter.p.defaultNodeColor
                                 : plotter.p.defaultLabelColor;
+                        labelCtx.strokeText(node.label, textX, textY);
                         labelCtx.fillText(node.label, textX, textY);
                         labelCtx.restore();
                     }

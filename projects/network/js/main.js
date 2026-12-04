@@ -22,6 +22,25 @@ var defaultGraphNodeSizes = {
 };
 var layoutRequests = {};
 
+function isPhoneView() {
+    if (typeof window === "undefined") return false;
+    var w = window.innerWidth || (document.documentElement && document.documentElement.clientWidth) || 0;
+    var h = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
+    var narrow = typeof window.matchMedia === "function"
+        ? window.matchMedia("(max-width: 640px)").matches
+        : w <= 640;
+    var coarsePhone = typeof window.matchMedia === "function"
+        ? window.matchMedia("(pointer: coarse)").matches && Math.min(w, h) <= 640
+        : false;
+    return narrow || coarsePhone;
+}
+
+function resetInfoPaneScroll() {
+    if (!$GP) return;
+    if ($GP.info && $GP.info.length) $GP.info.scrollTop(0);
+    if ($GP.info_donnees && $GP.info_donnees.length) $GP.info_donnees.scrollTop(0);
+}
+
 //Load configuration file
 var config = {};
 
@@ -102,7 +121,7 @@ function initSigma(config) {
     else
         drawProps = {
             defaultLabelColor: "#000",
-            defaultLabelSize: 14,
+            defaultLabelSize: 12,
             defaultLabelBGColor: "#ddd",
             defaultHoverLabelBGColor: "#002147",
             defaultLabelHoverColor: "#fff",
@@ -111,7 +130,7 @@ function initSigma(config) {
             hoverFontStyle: "bold",
             fontStyle: "bold",
             activeFontStyle: "bold",
-            labelSize: "proportional",
+            labelSize: "fixed",
             edgesSpeed: 8000,
             nodesSpeed: 2000,
             labelsSpeed: 2000
@@ -136,6 +155,17 @@ function initSigma(config) {
         };
 
     var a = sigma.init(document.getElementById("sigma-canvas")).drawingProperties(drawProps).graphProperties(graphProps).mouseProperties(mouseProps);
+    if (a.enableNodeDrag) {
+        var lastPhoneDragState = isPhoneView();
+        a.enableNodeDrag(!lastPhoneDragState);
+        $(window).on("resize orientationchange", function () {
+            var nowPhone = isPhoneView();
+            if (sigInst && sigInst.enableNodeDrag && nowPhone !== lastPhoneDragState) {
+                lastPhoneDragState = nowPhone;
+                sigInst.enableNodeDrag(!nowPhone);
+            }
+        });
+    }
     defaultGraphNodeSizes = {
         minNodeSize: graphProps.minNodeSize,
         maxNodeSize: graphProps.maxNodeSize,
@@ -968,9 +998,10 @@ function nodeActive(a) {
             $GP.info_data.html(cards.join(""));
             $GP.info_data.show();
             $GP.info_p.html("Kapcsolatok:");
-            $GP.info.animate({ width: 'show' }, 350);
+            $GP.info.stop(true, true).animate({ width: 'show' }, 350, resetInfoPaneScroll);
             $GP.info_donnees.hide();
             $GP.info_donnees.show();
+            resetInfoPaneScroll();
             sigInst.active = a;
             window.location.hash = b.label;
         }
@@ -1000,7 +1031,8 @@ function showCluster(a) {
                 $GP.info_data.hide();
                 $GP.info_p.html("Klaszter tagjai (" + e.length + "):");
                 $GP.info_link.find("ul").html(f.join(""));
-                $GP.info.animate({ width: 'show' }, 350);
+                $GP.info.stop(true, true).animate({ width: 'show' }, 350, resetInfoPaneScroll);
+                resetInfoPaneScroll();
                 $GP.search.clean();
                 $GP.cluster.hide();
                 return !0

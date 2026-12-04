@@ -36,8 +36,8 @@
       "defaultLabelHoverColor": "#fff",
       "fontStyle": "bold",
       "hoverFontStyle": "bold",
-      "labelSize": "proportional",
-      "defaultLabelSize": 14,
+      "labelSize": "fixed",
+      "defaultLabelSize": 12,
       "edgesSpeed": 8000,
       "nodesSpeed": 2000,
       "labelsSpeed": 2000

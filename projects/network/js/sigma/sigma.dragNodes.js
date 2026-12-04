@@ -16,6 +16,7 @@
 
         var dragEnabled = true;
         var dragState = null;
+        var passiveTap = null;
         var initialBounds = null;
         var currentScaleA = 1;
         var adjacency = null;
@@ -215,14 +216,32 @@
             });
         }
 
+        function clearHoverFlags() {
+            var nodes = graph.nodes;
+            for (var i = 0; i < nodes.length; i++) {
+                nodes[i].hover = false;
+            }
+        }
+
         // Capture phase on core.domRoot runs BEFORE mousecaptor on mouseDom
         core.domRoot.addEventListener(
             "mousedown",
             function (e) {
-                if (!dragEnabled || e.button !== 0 || !core.mousecaptor.config("mouseEnabled")) {
+                passiveTap = null;
+                if (e.button !== 0 || !core.mousecaptor.config("mouseEnabled")) {
                     return;
                 }
                 var pos = getLocalMouse(e);
+                if (!dragEnabled) {
+                    // In phone/passive mode, never drag nodes: allow mousecaptor to pan cleanly,
+                    // and track tap distance to distinguish a tap-to-open from a pan gesture.
+                    passiveTap = {
+                        startX: pos.x,
+                        startY: pos.y,
+                        moved: false,
+                    };
+                    return;
+                }
                 var hit = findNodeAt(pos.x, pos.y);
                 if (!hit) return;
 
@@ -241,9 +260,18 @@
             true
         );
 
-        document.addEventListener(
+        window.addEventListener(
             "mousemove",
             function (e) {
+                if (passiveTap && !passiveTap.moved) {
+                    var passivePos = getLocalMouse(e);
+                    if (
+                        Math.hypot(passivePos.x - passiveTap.startX, passivePos.y - passiveTap.startY) >
+                        DRAG_THRESHOLD_PX
+                    ) {
+                        passiveTap.moved = true;
+                    }
+                }
                 if (!dragState) return;
                 e.stopPropagation();
                 e.preventDefault();
@@ -274,9 +302,23 @@
             true
         );
 
-        document.addEventListener(
+        window.addEventListener(
             "mouseup",
             function (e) {
+                if (passiveTap) {
+                    var finishedTap = passiveTap;
+                    passiveTap = null;
+                    // Clear stale hover flags BEFORE mousecaptor's document mouseup listener runs
+                    // so panning never opens an unintended node and tapping dispatches cleanly once.
+                    clearHoverFlags();
+                    if (!finishedTap.moved) {
+                        var tapPos = getLocalMouse(e);
+                        var tapHit = findNodeAt(tapPos.x, tapPos.y);
+                        if (tapHit) {
+                            core.dispatch("upnodes", [tapHit.id]);
+                        }
+                    }
+                }
                 if (!dragState) return;
                 e.stopPropagation();
                 e.preventDefault();
@@ -300,6 +342,14 @@
                     // Preserve standard click behavior to open Information Pane
                     core.dispatch("upnodes", [finished.node.id]);
                 }
+            },
+            true
+        );
+
+        core.domRoot.addEventListener(
+            "touchcancel",
+            function () {
+                passiveTap = null;
             },
             true
         );
