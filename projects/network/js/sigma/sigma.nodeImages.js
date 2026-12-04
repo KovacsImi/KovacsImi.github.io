@@ -61,6 +61,9 @@
         var redrawTimer = null;
         var colorMode = "image"; // "image" | "color"
         var showLabels = false;
+        var showEdges = true;
+        var minImageRadius = MIN_IMAGE_RADIUS;
+        var sizeRangeCache = { count: -1, min: 0, max: 1 };
 
         function redrawNodesNow() {
             if (!core.p || !core.p.lastNodes) return;
@@ -76,6 +79,14 @@
             if (!showLabels || !core.p || !core.p.lastLabels) return;
             plotter.currentLabelIndex = 0;
             while (plotter.task_drawLabel()) {}
+        }
+
+        function redrawEdgesNow() {
+            if (!edgeCtx || !edgeDom) return;
+            edgeCtx.clearRect(0, 0, edgeDom.width, edgeDom.height);
+            if (!showEdges || !core.p || !core.p.lastEdges) return;
+            plotter.currentEdgeIndex = 0;
+            while (plotter.task_drawEdge()) {}
         }
 
         function scheduleNodeLayerRedraw() {
@@ -101,6 +112,15 @@
             getMode: function () {
                 return colorMode;
             },
+            setMinImageRadius: function (radius) {
+                var next = Number(radius);
+                if (isFinite(next) && next >= 0) {
+                    minImageRadius = next;
+                }
+            },
+            getMinImageRadius: function () {
+                return minImageRadius;
+            },
         };
 
         core._labelDisplayMode = {
@@ -113,6 +133,19 @@
             },
             isVisible: function () {
                 return showLabels;
+            },
+        };
+
+        core._edgeDisplayMode = {
+            setVisible: function (visible) {
+                var next = !!visible;
+                if (showEdges !== next) {
+                    showEdges = next;
+                    redrawEdgesNow();
+                }
+            },
+            isVisible: function () {
+                return showEdges;
             },
         };
 
@@ -172,7 +205,7 @@
         ) {
             var isDimmed = !!(node.attr && node.attr.grey);
             var url = colorMode === "image" ? getNodeImageUrl(node) : null;
-            var entry = colorMode === "image" && r >= MIN_IMAGE_RADIUS ? requestImageEntry(url) : null;
+            var entry = colorMode === "image" && r >= minImageRadius ? requestImageEntry(url) : null;
             var sprite = entry ? entry.sprite : null;
             var img = entry ? entry.img : null;
 
@@ -257,10 +290,38 @@
             return plotter.currentNodeIndex < len;
         };
 
+        function getNodeSizeRange() {
+            var nodes = graph.nodes;
+            if (sizeRangeCache.count !== nodes.length) {
+                var minS = Infinity;
+                var maxS = -Infinity;
+                for (var i = 0; i < nodes.length; i++) {
+                    var s = Number(nodes[i].size);
+                    if (!isFinite(s)) continue;
+                    if (s < minS) minS = s;
+                    if (s > maxS) maxS = s;
+                }
+                if (!isFinite(minS) || !isFinite(maxS)) {
+                    minS = 0;
+                    maxS = 1;
+                }
+                sizeRangeCache = { count: nodes.length, min: minS, max: maxS };
+            }
+            return sizeRangeCache;
+        }
+
         function getLabelSize(node) {
-            return plotter.p.labelSize === "fixed"
-                ? plotter.p.defaultLabelSize
-                : plotter.p.labelSizeRatio * node.displaySize;
+            if (plotter.p.labelSize === "fixed") {
+                return plotter.p.defaultLabelSize;
+            }
+            var range = getNodeSizeRange();
+            var span = range.max - range.min;
+            var rawSize = Number(node && node.size);
+            if (!(span > 0) || !isFinite(rawSize)) {
+                return plotter.p.defaultLabelSize || 14;
+            }
+            var t = Math.max(0, Math.min(1, (rawSize - range.min) / span));
+            return Math.round(11 + 9 * Math.sqrt(t));
         }
 
         function buildFontString(fontStyle, fontFamily, sizePx) {
@@ -330,6 +391,10 @@
             plotter.task_drawEdge = function () {
                 var edges = graph.edges;
                 var len = edges.length;
+                if (!showEdges) {
+                    plotter.currentEdgeIndex = len;
+                    return false;
+                }
                 var maxEdges = plotter.p.edgesSpeed || 200;
                 var edgeColorMode = plotter.p.edgeColor;
                 var defaultNodeColor = plotter.p.defaultNodeColor || "#aaa";
@@ -536,5 +601,27 @@
 
     sigma.publicPrototype.getLabelsVisible = function () {
         return this._core._labelDisplayMode ? this._core._labelDisplayMode.isVisible() : false;
+    };
+
+    sigma.publicPrototype.setMinImageRadius = function (radius) {
+        if (this._core._nodeImageMode) {
+            this._core._nodeImageMode.setMinImageRadius(radius);
+        }
+        return this;
+    };
+
+    sigma.publicPrototype.getMinImageRadius = function () {
+        return this._core._nodeImageMode ? this._core._nodeImageMode.getMinImageRadius() : MIN_IMAGE_RADIUS;
+    };
+
+    sigma.publicPrototype.setEdgesVisible = function (visible) {
+        if (this._core._edgeDisplayMode) {
+            this._core._edgeDisplayMode.setVisible(visible);
+        }
+        return this;
+    };
+
+    sigma.publicPrototype.getEdgesVisible = function () {
+        return this._core._edgeDisplayMode ? this._core._edgeDisplayMode.isVisible() : true;
     };
 })();

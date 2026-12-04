@@ -146,45 +146,48 @@
             hoverCtx.clearRect(0, 0, hoverDom.width, hoverDom.height);
 
             // Draw only edges adjacent to the dragged node via cached adjacency lookup
-            var edges = getAdjacentEdges(node);
-            var ratio = core.mousecaptor && core.mousecaptor.ratio ? core.mousecaptor.ratio : 1;
-            var allowCurve = ratio >= 1.8;
-            hoverCtx.save();
-            for (var i = 0; i < edges.length; i++) {
-                var e = edges[i];
-                if (e.hidden || e.source.hidden || e.target.hidden) continue;
+            var showDragEdges = !core._edgeDisplayMode || core._edgeDisplayMode.isVisible();
+            if (showDragEdges) {
+                var edges = getAdjacentEdges(node);
+                var ratio = core.mousecaptor && core.mousecaptor.ratio ? core.mousecaptor.ratio : 1;
+                var allowCurve = ratio >= 1.8;
+                hoverCtx.save();
+                for (var i = 0; i < edges.length; i++) {
+                    var e = edges[i];
+                    if (e.hidden || e.source.hidden || e.target.hidden) continue;
 
-                var sx = e.source.displayX;
-                var sy = e.source.displayY;
-                var tx = e.target.displayX;
-                var ty = e.target.displayY;
-                var edgeColor =
-                    e.color ||
-                    (plotter.p.edgeColor === "source"
-                        ? e.source.color
-                        : plotter.p.edgeColor === "target"
-                          ? e.target.color
-                          : plotter.p.defaultEdgeColor) ||
-                    "#888";
+                    var sx = e.source.displayX;
+                    var sy = e.source.displayY;
+                    var tx = e.target.displayX;
+                    var ty = e.target.displayY;
+                    var edgeColor =
+                        e.color ||
+                        (plotter.p.edgeColor === "source"
+                            ? e.source.color
+                            : plotter.p.edgeColor === "target"
+                              ? e.target.color
+                              : plotter.p.defaultEdgeColor) ||
+                        "#888";
 
-                hoverCtx.strokeStyle = edgeColor;
-                hoverCtx.lineWidth = Math.max(0.8, (e.displaySize || 1) / 2);
-                hoverCtx.beginPath();
-                if (allowCurve && (e.type || plotter.p.defaultEdgeType) === "curve") {
-                    hoverCtx.moveTo(sx, sy);
-                    hoverCtx.quadraticCurveTo(
-                        (sx + tx) / 2 + (ty - sy) / 4,
-                        (sy + ty) / 2 + (sx - tx) / 4,
-                        tx,
-                        ty
-                    );
-                } else {
-                    hoverCtx.moveTo(sx, sy);
-                    hoverCtx.lineTo(tx, ty);
+                    hoverCtx.strokeStyle = edgeColor;
+                    hoverCtx.lineWidth = Math.max(0.8, (e.displaySize || 1) / 2);
+                    hoverCtx.beginPath();
+                    if (allowCurve && (e.type || plotter.p.defaultEdgeType) === "curve") {
+                        hoverCtx.moveTo(sx, sy);
+                        hoverCtx.quadraticCurveTo(
+                            (sx + tx) / 2 + (ty - sy) / 4,
+                            (sy + ty) / 2 + (sx - tx) / 4,
+                            tx,
+                            ty
+                        );
+                    } else {
+                        hoverCtx.moveTo(sx, sy);
+                        hoverCtx.lineTo(tx, ty);
+                    }
+                    hoverCtx.stroke();
                 }
-                hoverCtx.stroke();
+                hoverCtx.restore();
             }
-            hoverCtx.restore();
 
             if (core.p.lastNodes) {
                 plotter.currentNodeIndex = 0;
@@ -308,6 +311,9 @@
             isEnabled: function () {
                 return dragEnabled;
             },
+            resetBounds: function () {
+                initialBounds = null;
+            },
         };
     }
 
@@ -326,4 +332,11 @@
         },
         attachDragNodesPlugin
     );
+
+    sigma.publicPrototype.resetGraphBounds = function () {
+        if (this._core._dragNodesControl) {
+            this._core._dragNodesControl.resetBounds();
+        }
+        return this;
+    };
 })();
