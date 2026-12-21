@@ -663,6 +663,7 @@ footer a {
 .fade-in:nth-child(2) { transition-delay: 0.12s; }
 .fade-in:nth-child(3) { transition-delay: 0.19s; }
 .fade-in:nth-child(4) { transition-delay: 0.26s; }
+.fade-in:nth-child(5) { transition-delay: 0.33s; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 768px) {
